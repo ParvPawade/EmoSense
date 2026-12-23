@@ -10,6 +10,14 @@ from keras.models import load_model
 import numpy as np
 import pickle
 import re
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent
+
+model_path = BASE_DIR / "Model" / "BiGRU_Model.keras"
+tokenizer_path = BASE_DIR / "Model" / "tokenizer.pkl"
+
+STATIC_DIR = BASE_DIR / "static"
 
 
 
@@ -36,7 +44,7 @@ emotion_labels = ["sadness", "joy", "love", "anger", "fear", "surprise"]
 
 #E. Emotion emojis
 EMOTION_EMOJIS = {
-    "sadness": "😢",.
+    "sadness": "😢",
     "joy": "😄",
     "love": "❤️",
     "anger": "😠",
@@ -124,7 +132,11 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.mount('/static', StaticFiles(directory="static"), name="static")
+app.mount(
+    "/static",
+    StaticFiles(directory=str(STATIC_DIR)),
+    name="static"
+)
 
 
 
@@ -136,9 +148,9 @@ C. Predict Emotion Endpoint ('/predict')
 """
 
 #A. Server UI at homepage ('/')
-@app.get('/', include_in_schema=False)
+@app.get("/", include_in_schema=False)
 def server_ui():
-    return FileResponse('static/index.html')
+    return FileResponse(STATIC_DIR / "index.html")
 
 #B. Health Check Endpoint ('/health')
 @app.get('/health', response_model=HealthResponse)
